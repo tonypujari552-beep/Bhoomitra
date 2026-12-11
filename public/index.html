@@ -1,0 +1,439 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#176b3a">
+
+  <title>Bhoomitra | AI Smart Farming Assistant</title>
+
+  <meta name="description" content="Bhoomitra - AI-powered multilingual farming assistant for crop care, insect identification and disease analysis.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="manifest" href="manifest.json">
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header class="header">
+  <div class="container navbar">
+
+    <a href="#home" class="logo">
+      <span class="logo-icon">🌱</span>
+      <span>Bhoomitra</span>
+    </a>
+
+    <nav class="nav-links">
+      <a href="#home">Home</a>
+      <a href="#insects">Insects</a>
+      <a href="#diseases">Diseases</a>
+      <a href="#cropcare">Crop Care</a>
+      <a href="#assistant">AI Assistant</a>
+    </nav>
+
+    <a href="#assistant" class="btn btn-primary">
+      Ask AI
+    </a>
+
+  </div>
+</header>
+
+
+<!-- HERO -->
+
+<section class="hero" id="home">
+  <div class="container hero-content">
+
+    <div>
+
+      <h1>
+        Smart Farming with
+        <span>Bhoomitra AI</span>
+      </h1>
+
+      <p>
+        Your intelligent farming companion.
+        Identify crop problems, understand insects,
+        discover disease management and improve
+        your farming knowledge.
+      </p>
+
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+
+        <a href="#assistant" class="btn btn-primary">
+          Start AI Assistant
+        </a>
+
+        <a href="#cropcare" class="btn btn-secondary">
+          Explore Crop Care
+        </a>
+
+      </div>
+
+    </div>
+
+    <img
+      class="hero-image"
+      src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=900"
+      alt="Green agricultural farmland"
+    >
+
+  </div>
+</section>
+
+
+<!-- MAIN SERVICES -->
+
+<section class="section">
+  <div class="container">
+
+    <div class="section-heading">
+      <h2>Explore Bhoomitra</h2>
+      <p>Smart tools for better farming decisions.</p>
+    </div>
+
+    <div class="grid">
+
+      <a href="#insects" class="card">
+        <div class="card-icon">🐛</div>
+        <h3>Insect Identification</h3>
+        <p>Explore common crop insects and understand their management.</p>
+      </a>
+
+      <a href="#diseases" class="card">
+        <div class="card-icon">🍂</div>
+        <h3>Crop Diseases</h3>
+        <p>Learn about common crop diseases and their symptoms.</p>
+      </a>
+
+      <a href="#cropcare" class="card">
+        <div class="card-icon">🌾</div>
+        <h3>Crop Care</h3>
+        <p>Get cultivation, irrigation and crop maintenance guidance.</p>
+      </a>
+
+      <a href="#assistant" class="card">
+        <div class="card-icon">🤖</div>
+        <h3>AI Assistant</h3>
+        <p>Ask agricultural questions in your preferred language.</p>
+      </a>
+
+      <a href="#image-analysis" class="card">
+        <div class="card-icon">📷</div>
+        <h3>Image Analysis</h3>
+        <p>Upload crop images for AI-powered visual analysis.</p>
+      </a>
+
+      <a href="#assistant" class="card">
+        <div class="card-icon">🌍</div>
+        <h3>Multilingual Support</h3>
+        <p>Communicate with Bhoomitra in multiple languages.</p>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- INSECTS -->
+
+<section class="section" id="insects">
+  <div class="container">
+
+    <div class="section-heading">
+      <h2>Insect Identification</h2>
+      <p>Select an insect to learn about its symptoms and management.</p>
+    </div>
+
+    <div class="card">
+
+      <div class="form-group">
+        <label for="insectSearch">Search insects</label>
+
+        <input
+          id="insectSearch"
+          class="form-control"
+          placeholder="Search insect name..."
+        >
+      </div>
+
+      <div id="insectList" class="grid"></div>
+
+      <div id="insectResult" class="result-box hidden"></div>
+
+    </div>
+
+  </div>
+</section>
+
+
+<!-- DISEASES -->
+
+<section class="section" id="diseases">
+  <div class="container">
+
+    <div class="section-heading">
+      <h2>Crop Disease Identification</h2>
+      <p>Explore common crop diseases and their symptoms.</p>
+    </div>
+
+    <div class="card">
+
+      <div class="form-group">
+        <label for="diseaseSearch">Search crop diseases</label>
+
+        <input
+          id="diseaseSearch"
+          class="form-control"
+          placeholder="Search disease name..."
+        >
+      </div>
+
+      <div id="diseaseList" class="grid"></div>
+
+      <div id="diseaseResult" class="result-box hidden"></div>
+
+    </div>
+
+  </div>
+</section>
+
+
+<!-- CROP CARE -->
+
+<section class="section" id="cropcare">
+  <div class="container">
+
+    <div class="section-heading">
+      <h2>Crop Care Centre</h2>
+      <p>Choose a crop to explore its cultivation guidance.</p>
+    </div>
+
+    <div class="card">
+
+      <div class="form-group">
+
+        <label for="cropSelect">Select your crop</label>
+
+        <select id="cropSelect" class="form-control">
+          <option value="">Choose a crop</option>
+          <option value="Rice">Rice</option>
+          <option value="Wheat">Wheat</option>
+          <option value="Maize">Maize</option>
+          <option value="Tomato">Tomato</option>
+          <option value="Potato">Potato</option>
+          <option value="Cotton">Cotton</option>
+          <option value="Sugarcane">Sugarcane</option>
+          <option value="Groundnut">Groundnut</option>
+          <option value="Soybean">Soybean</option>
+          <option value="Chilli">Chilli</option>
+          <option value="Onion">Onion</option>
+          <option value="Mango">Mango</option>
+          <option value="Banana">Banana</option>
+        </select>
+
+      </div>
+
+      <div class="form-group">
+
+        <label for="cropLanguage">Language</label>
+
+        <select id="cropLanguage" class="form-control">
+          <option>English</option>
+          <option>Hindi</option>
+          <option>Kannada</option>
+          <option>Telugu</option>
+          <option>Tamil</option>
+          <option>Marathi</option>
+          <option>Malayalam</option>
+          <option>Bengali</option>
+        </select>
+
+      </div>
+
+      <button id="cropCareBtn" class="btn btn-primary">
+        Get Crop Care
+      </button>
+
+      <div id="cropCareResult" class="result-box hidden"></div>
+
+    </div>
+
+  </div>
+</section>
+
+
+<!-- IMAGE ANALYSIS -->
+
+<section class="section" id="image-analysis">
+  <div class="container">
+
+    <div class="section-heading">
+      <h2>AI Crop Image Analysis</h2>
+      <p>Upload a crop, insect or leaf image for analysis.</p>
+    </div>
+
+    <div class="card">
+
+      <div class="form-group">
+
+        <label for="analysisLanguage">Response Language</label>
+
+        <select id="analysisLanguage" class="form-control">
+          <option>English</option>
+          <option>Hindi</option>
+          <option>Kannada</option>
+          <option>Telugu</option>
+          <option>Tamil</option>
+          <option>Marathi</option>
+        </select>
+
+      </div>
+
+      <label for="cropImage" class="upload-area" style="display:block;">
+
+        <div style="font-size:42px;">📷</div>
+
+        <h3>Upload Crop Image</h3>
+
+        <p>Click to select an image from your device.</p>
+
+        <input
+          type="file"
+          id="cropImage"
+          accept="image/jpeg,image/png,image/webp"
+        >
+
+      </label>
+
+      <img
+        id="imagePreview"
+        class="preview-image hidden"
+        alt="Selected crop preview"
+      >
+
+      <div class="form-group mt-20">
+
+        <label for="imageQuestion">What would you like to know?</label>
+
+        <textarea
+          id="imageQuestion"
+          class="form-control"
+          placeholder="Describe the crop problem..."
+        ></textarea>
+
+      </div>
+
+      <button id="analyzeImageBtn" class="btn btn-primary">
+        Analyze Image
+      </button>
+
+      <div id="imageResult" class="result-box hidden"></div>
+
+    </div>
+
+  </div>
+</section>
+
+
+<!-- AI ASSISTANT -->
+
+<section class="section" id="assistant">
+  <div class="container">
+
+    <div class="section-heading">
+      <h2>Ask Bhoomitra AI</h2>
+      <p>Your agricultural AI assistant.</p>
+    </div>
+
+    <div class="card">
+
+      <div class="form-group">
+
+        <label for="chatLanguage">Choose Language</label>
+
+        <select id="chatLanguage" class="form-control">
+          <option>English</option>
+          <option>Hindi</option>
+          <option>Kannada</option>
+          <option>Telugu</option>
+          <option>Tamil</option>
+          <option>Marathi</option>
+          <option>Malayalam</option>
+          <option>Bengali</option>
+        </select>
+
+      </div>
+
+      <div id="chatMessages" class="chat-box">
+
+        <div class="chat-message ai">
+          <strong>Bhoomitra AI</strong>
+          <p>Namaste! How can I help with your farming today?</p>
+        </div>
+
+      </div>
+
+      <div class="chat-input">
+
+        <input
+          type="text"
+          id="chatInput"
+          class="form-control"
+          placeholder="Ask your farming question..."
+          maxlength="5000"
+        >
+
+        <button id="voiceBtn" class="btn btn-secondary" type="button">
+          🎤
+        </button>
+
+        <button id="sendBtn" class="btn btn-primary" type="button">
+          Send
+        </button>
+
+      </div>
+
+      <p id="voiceStatus" class="text-muted mt-20"></p>
+
+    </div>
+
+  </div>
+</section>
+
+
+<!-- FOOTER -->
+
+<footer class="footer">
+  <div class="container">
+
+    <h2>Bhoomitra 🌱</h2>
+
+    <p>
+      Smart Farming. Better Knowledge. Sustainable Agriculture.
+    </p>
+
+    <p>
+      AI-generated guidance should be verified before making
+      important crop-treatment decisions.
+    </p>
+
+    <p>© 2026 Bhoomitra. All rights reserved.</p>
+
+  </div>
+</footer>
+
+
+<script src="script.js" defer></script>
+
+</body>
+</html>
