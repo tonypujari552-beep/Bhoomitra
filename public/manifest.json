@@ -1,0 +1,32 @@
+
+{
+  "id": "/",
+  "name": "Bhoomitra - AI Smart Farming",
+  "short_name": "Bhoomitra",
+  "description": "AI-powered multilingual agricultural assistant.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f8f3",
+  "theme_color": "#176b3a",
+  "categories": [
+    "education",
+    "utilities",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
