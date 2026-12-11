@@ -1,7 +1,11 @@
 
 "use strict";
 
-const $ = id => document.getElementById(id);
+/* =========================================
+   BHOOMITRA - COMPLETE FRONTEND JAVASCRIPT
+========================================= */
+
+const $ = (id) => document.getElementById(id);
 
 const API = {
   chat: "/api/chat",
@@ -9,315 +13,270 @@ const API = {
 };
 
 let selectedImage = null;
-let busy = false;
+let isBusy = false;
 
-const whiteflyImage =
-  "https://commons.wikimedia.org/wiki/Special:FilePath/Bemisia_tabaci_from_USDA_1.jpg";
+/* =========================================
+   LANGUAGE SUPPORT
+========================================= */
+
+const languageNames = {
+  auto: "Auto Detect",
+  English: "English",
+  Hindi: "हिन्दी",
+  Kannada: "ಕನ್ನಡ",
+  Telugu: "తెలుగు",
+  Tamil: "தமிழ்",
+  Marathi: "मराठी",
+  Bengali: "বাংলা",
+  Gujarati: "ગુજરાતી",
+  Punjabi: "ਪੰਜਾਬੀ",
+  Malayalam: "മലയാളം",
+  Odia: "ଓଡ଼ିଆ",
+  Urdu: "اردو",
+  Japanese: "日本語"
+};
+
+function getLanguage() {
+  return $("languageSelect")?.value || "English";
+}
+
+/* =========================================
+   INSECT DATABASE
+========================================= */
 
 const insects = [
   {
     name: "Whitefly",
     scientific: "Bemisia tabaci",
-    image: whiteflyImage,
-    description: "Small white sap-sucking insects usually found beneath leaves.",
-    signs: "Yellowing leaves, sticky honeydew and possible virus transmission.",
-    solution: "Check the undersides of leaves, remove heavily infested plant parts where appropriate, manage weeds and monitor the crop regularly.",
-    prompt: "Explain how to identify and manage whitefly in my crop."
+    image: "https://commons.wikimedia.org/wiki/Special:FilePath/Bemisia_tabaci_from_USDA_1.jpg",
+    description: "A small sap-sucking insect commonly found under leaves."
   },
   {
     name: "Aphids",
     scientific: "Aphidoidea",
-    image: "https://commons.wikimedia.org/wiki/Special:FilePath/Aphis_fabae.jpg",
-    description: "Small soft-bodied insects that gather on young shoots and leaves.",
-    signs: "Curled leaves, sticky honeydew and weak new growth.",
-    solution: "Monitor new growth, remove small affected colonies where practical and encourage natural predators.",
-    prompt: "Explain aphid identification and management."
+    image: "https://commons.wikimedia.org/wiki/Special:FilePath/Aphididae.jpg",
+    description: "Small insects that feed on plant sap and may spread viruses."
   },
   {
     name: "Thrips",
     scientific: "Thysanoptera",
     image: "https://commons.wikimedia.org/wiki/Special:FilePath/Thrips.jpg",
-    description: "Very small slender insects that feed on plant surfaces.",
-    signs: "Silvery patches, leaf distortion and damaged flowers.",
-    solution: "Monitor flowers and young leaves, remove badly affected plant material and use integrated pest management.",
-    prompt: "Explain thrips identification and management."
+    description: "Tiny insects that can cause silvery patches and leaf damage."
   },
   {
     name: "Mealybug",
     scientific: "Pseudococcidae",
-    image: "https://commons.wikimedia.org/wiki/Special:FilePath/Mealybugs.jpg",
-    description: "Soft-bodied insects covered with a white waxy coating.",
-    signs: "White cotton-like clusters, sticky leaves and weakened plants.",
-    solution: "Inspect stems and leaf joints, control ant activity and monitor plant colonies.",
-    prompt: "Explain mealybug identification and management."
+    image: "https://commons.wikimedia.org/wiki/Special:FilePath/Mealybug.jpg",
+    description: "Soft-bodied insects often covered with a white waxy coating."
   },
   {
     name: "Leaf Miner",
     scientific: "Agromyzidae",
     image: "https://commons.wikimedia.org/wiki/Special:FilePath/Leaf_miner_damage.jpg",
-    description: "Larvae that feed inside leaf tissue.",
-    signs: "Visible winding trails or tunnels in leaves.",
-    solution: "Remove badly affected leaves where appropriate and monitor new leaf growth.",
-    prompt: "Explain leaf miner identification and management."
+    description: "Larvae that feed inside leaves and create winding trails."
   },
   {
     name: "Caterpillar",
     scientific: "Lepidoptera larvae",
     image: "https://commons.wikimedia.org/wiki/Special:FilePath/Caterpillar.jpg",
-    description: "Larval stages of moths and butterflies that may feed on crops.",
-    signs: "Chewed leaves, holes and damaged growing points.",
-    solution: "Inspect leaves, identify the caterpillar correctly and use crop-specific integrated pest management.",
-    prompt: "Explain caterpillar identification and management."
+    description: "Larvae that may chew leaves, stems and fruits."
   }
 ];
 
+/* =========================================
+   CROP DISEASE DATABASE
+========================================= */
+
 const diseases = [
   {
-    name: "Leaf Blight",
-    scientific: "Various fungal and bacterial pathogens",
-    description: "Leaf tissue develops expanding damaged areas.",
-    prompt: "Help me identify leaf blight symptoms and possible causes."
+    name: "Leaf Spot",
+    image: "https://commons.wikimedia.org/wiki/Special:FilePath/Leaf_spot.jpg",
+    description: "Dark or brown spots appearing on leaves."
   },
   {
     name: "Powdery Mildew",
-    scientific: "Various fungi",
-    description: "White powder-like growth may appear on leaf surfaces.",
-    prompt: "Explain powdery mildew identification and management."
+    image: "https://commons.wikimedia.org/wiki/Special:FilePath/Powdery_mildew.jpg",
+    description: "White powder-like growth on plant surfaces."
   },
   {
-    name: "Leaf Spot",
-    scientific: "Various pathogens",
-    description: "Spots of different sizes and colours develop on leaves.",
-    prompt: "Help me identify leaf spot disease."
+    name: "Downy Mildew",
+    image: "https://commons.wikimedia.org/wiki/Special:FilePath/Downy_mildew.jpg",
+    description: "Yellow patches and fungal growth, often on leaf undersides."
   },
   {
-    name: "Root Rot",
-    scientific: "Various soil-borne pathogens",
-    description: "Roots become unhealthy and plant growth may decline.",
-    prompt: "Explain root rot symptoms and prevention."
-  },
-  {
-    name: "Rust",
-    scientific: "Rust fungi",
-    description: "Rust-coloured pustules may develop on plant surfaces.",
-    prompt: "Explain crop rust identification and management."
-  },
-  {
-    name: "Anthracnose",
-    scientific: "Colletotrichum species",
-    description: "Can cause dark lesions on leaves, stems and fruits.",
-    prompt: "Explain anthracnose symptoms and management."
+    name: "Rust Disease",
+    image: "https://commons.wikimedia.org/wiki/Special:FilePath/Plant_rust.jpg",
+    description: "Rust-coloured spots or pustules on leaves."
   }
 ];
+
+/* =========================================
+   CROP CARE DATABASE
+========================================= */
 
 const cropCare = [
   {
     name: "Soil Health",
-    description: "Soil testing, organic matter and nutrient management.",
-    prompt: "How can I improve soil health for my crop?"
+    image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800",
+    description: "Soil testing, organic matter and balanced nutrients."
   },
   {
-    name: "Irrigation",
-    description: "Water management according to crop and soil.",
-    prompt: "Help me plan irrigation for my crop."
+    name: "Water Management",
+    image: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=800",
+    description: "Efficient irrigation and avoiding water stress."
   },
   {
     name: "Crop Nutrition",
-    description: "Understand crop nutrient requirements.",
-    prompt: "Explain nutrient requirements for my crop."
+    image: "https://images.unsplash.com/photo-1464226184884-fa280b87c399?w=800",
+    description: "Crop-specific nutrient planning based on soil testing."
   },
   {
-    name: "Weather Protection",
-    description: "Prepare for changing weather conditions.",
-    prompt: "How can I protect my crop from adverse weather?"
-  },
-  {
-    name: "Crop Planning",
-    description: "Plan crop stages and farm activities.",
-    prompt: "Help me plan my crop cultivation."
-  },
-  {
-    name: "Harvest Management",
-    description: "Understand harvesting and post-harvest handling.",
-    prompt: "How should I manage harvesting and storage?"
+    name: "Weed Management",
+    image: "https://images.unsplash.com/photo-1499529112087-3cb3b73cec95?w=800",
+    description: "Identify weeds and manage them at the right growth stage."
   }
 ];
 
-function addMessage(text, type = "assistant") {
-  const message = document.createElement("div");
-  message.className = `message ${type}-message`;
-  message.textContent = text;
+/* =========================================
+   SAFE IMAGE FALLBACK
+========================================= */
 
-  $("chat-messages").appendChild(message);
-  $("chat-messages").scrollTop = $("chat-messages").scrollHeight;
-
-  return message;
+function imageFallback(img) {
+  img.onerror = null;
+  img.src = "https://placehold.co/600x400/e8f5e9/245b35?text=Bhoomitra";
 }
 
-function openExplorer(section) {
-  const explorer = $("explorer");
-  const grid = $("explorer-grid");
-  const detail = $("detail-panel");
+/* =========================================
+   GENERIC GALLERY RENDERER
+========================================= */
 
-  detail.hidden = true;
-  detail.innerHTML = "";
-  grid.innerHTML = "";
+function renderGallery(containerId, items, type) {
+  const container = $(containerId);
+  if (!container) return;
 
-  explorer.hidden = false;
+  container.innerHTML = "";
 
-  let items;
-  let title;
-  let description;
-
-  if (section === "insects") {
-    items = insects;
-    title = "Insect Library";
-    description = "Select an insect to explore its identification and management.";
-  } else if (section === "diseases") {
-    items = diseases;
-    title = "Crop Diseases";
-    description = "Explore common crop disease symptoms and causes.";
-  } else {
-    items = cropCare;
-    title = "Crop Care";
-    description = "Choose a topic for practical crop guidance.";
-  }
-
-  $("explorer-title").textContent = title;
-  $("explorer-description").textContent = description;
-
-  items.forEach((item, index) => {
+  items.forEach((item) => {
     const card = document.createElement("button");
-    card.className = "explorer-card";
+    card.type = "button";
+    card.className = "gallery-card";
 
-    if (section === "insects") {
-      const img = document.createElement("img");
-      img.src = item.image;
-      img.alt = item.name;
-      img.loading = "lazy";
-      img.onerror = () => {
-        img.removeAttribute("src");
-        img.alt = "Image currently unavailable";
-      };
-      card.appendChild(img);
-    } else {
-      const visual = document.createElement("div");
-      visual.style.height = "110px";
-      visual.style.background = "#e7efdf";
-      visual.style.display = "grid";
-      visual.style.placeItems = "center";
-      visual.style.color = "#285d3c";
-      visual.style.fontSize = "30px";
-      visual.textContent = section === "diseases" ? "01" : "→";
-      card.appendChild(visual);
-    }
+    const img = document.createElement("img");
+    img.src = item.image;
+    img.alt = item.name;
+    img.loading = "lazy";
+    img.onerror = () => imageFallback(img);
 
-    const info = document.createElement("div");
-    const name = document.createElement("strong");
-    const sub = document.createElement("small");
+    const title = document.createElement("h3");
+    title.textContent = item.name;
 
-    name.textContent = item.name;
-    sub.textContent = item.scientific || item.description;
+    const description = document.createElement("p");
+    description.textContent = item.description;
 
-    info.append(name, sub);
-    card.appendChild(info);
+    card.append(img, title, description);
 
     card.addEventListener("click", () => {
-      showDetail(item, section);
+      if (type === "insect") {
+        askAboutItem("insect", item);
+      } else if (type === "disease") {
+        askAboutItem("crop disease", item);
+      } else {
+        askAboutItem("crop care topic", item);
+      }
     });
 
-    grid.appendChild(card);
+    container.appendChild(card);
   });
-
-  explorer.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-function showDetail(item, section) {
-  const detail = $("detail-panel");
-  detail.hidden = false;
-  detail.innerHTML = "";
+/* =========================================
+   ITEM DETAILS THROUGH AI
+========================================= */
 
-  const title = document.createElement("h3");
-  title.textContent = item.name;
-  detail.appendChild(title);
+function askAboutItem(type, item) {
+  const message = `
+Explain the following ${type} for an Indian farmer.
 
-  function addDetail(label, value) {
-    if (!value) return;
+Name: ${item.name}
+Scientific name: ${item.scientific || "Not specified"}
+Description: ${item.description}
 
-    const p = document.createElement("p");
-    const strong = document.createElement("strong");
+Respond in ${getLanguage()}.
 
-    strong.textContent = label + ": ";
-    p.append(strong, document.createTextNode(value));
-    detail.appendChild(p);
-  }
+Include:
+1. Identification signs
+2. Crops commonly affected
+3. Prevention methods
+4. Safe management options
+5. Whether expert confirmation is needed
 
-  addDetail("Scientific name", item.scientific);
-  addDetail("About", item.description);
-  addDetail("Symptoms", item.signs);
-  addDetail("Management", item.solution);
+Do not guess pesticide names, doses or prices.
+If chemical treatment is discussed, advise checking the product label
+and consulting a local agriculture expert.
+`;
 
-  const askButton = document.createElement("button");
-  askButton.textContent = "Ask AI about this";
-  askButton.addEventListener("click", () => {
-    $("chat-input").value = item.prompt;
-    $("assistant").scrollIntoView({ behavior: "smooth" });
-    $("chat-input").focus();
-  });
+  const chatInput = $("chatInput");
+  if (chatInput) chatInput.value = message;
 
-  detail.appendChild(askButton);
-  detail.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  sendRequest(message, null);
 }
 
-document.querySelectorAll("[data-section]").forEach(button => {
-  button.addEventListener("click", () => {
-    openExplorer(button.dataset.section);
-  });
-});
+/* =========================================
+   CHAT MESSAGE UI
+========================================= */
 
-$("close-explorer").addEventListener("click", () => {
-  $("explorer").hidden = true;
-});
+function addMessage(text, sender = "bot") {
+  const chatBox = $("chatMessages") ||
+                  $("chatBox") ||
+                  $("messages");
 
-$("image-input").addEventListener("change", event => {
-  const file = event.target.files[0];
+  if (!chatBox) return;
 
-  if (!file) return;
+  const message = document.createElement("div");
+  message.className = `message ${sender}-message`;
+  message.textContent = text;
 
-  if (!file.type.startsWith("image/")) {
-    alert("Please select an image.");
-    event.target.value = "";
-    return;
-  }
-
-  if (file.size > 10 * 1024 * 1024) {
-    alert("Image must be smaller than 10 MB.");
-    event.target.value = "";
-    return;
-  }
-
-  selectedImage = file;
-
-  $("preview-image").src = URL.createObjectURL(file);
-  $("image-preview").hidden = false;
-});
-
-$("remove-image").addEventListener("click", () => {
-  selectedImage = null;
-  $("image-input").value = "";
-  $("preview-image").removeAttribute("src");
-  $("image-preview").hidden = true;
-});
-
-function getLanguage() {
-  return $("language").value;
+  chatBox.appendChild(message);
+  chatBox.scrollTop = chatBox.scrollHeight;
 }
+
+function showTyping() {
+  const chatBox = $("chatMessages") ||
+                  $("chatBox") ||
+                  $("messages");
+
+  if (!chatBox) return;
+
+  const typing = document.createElement("div");
+  typing.id = "typingIndicator";
+  typing.className = "message bot-message";
+  typing.textContent = "Bhoomitra is thinking...";
+
+  chatBox.appendChild(typing);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function hideTyping() {
+  $("typingIndicator")?.remove();
+}
+
+/* =========================================
+   API RESPONSE HANDLER
+========================================= */
 
 async function readResponse(response) {
-  const data = await response.json().catch(() => ({}));
+  let data;
+
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error("Server returned an invalid response.");
+  }
 
   if (!response.ok) {
-    throw new Error(data.error || data.message || `Server error: ${response.status}`);
+    throw new Error(
+      data.error || data.message || `Server error: ${response.status}`
+    );
   }
 
   const answer =
@@ -328,90 +287,276 @@ async function readResponse(response) {
     data.text ||
     data.result;
 
-  if (typeof answer === "string") return answer;
-
-  if (answer && typeof answer === "object") {
-    return JSON.stringify(answer);
+  if (!answer) {
+    throw new Error("AI returned an empty response.");
   }
 
-  return "The AI returned an empty response. Please try again.";
+  return answer;
 }
 
-async function sendRequest(message, image) {
-  if (image) {
-    const formData = new FormData();
-    formData.append("image", image);
-    formData.append("message", message || "Analyze this crop image.");
-    formData.append("language", getLanguage());
+/* =========================================
+   IMAGE TO BASE64
+========================================= */
 
-    const response = await fetch(API.image, {
-      method: "POST",
-      body: formData
-    });
+function imageToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
 
-    return readResponse(response);
-  }
+    reader.onload = () => {
+      if (typeof reader.result !== "string") {
+        reject(new Error("Unable to read image."));
+        return;
+      }
 
-  const response = await fetch(API.chat, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      message,
-      language: getLanguage()
-    })
+      resolve(reader.result);
+    };
+
+    reader.onerror = () => reject(
+      new Error("Image reading failed.")
+    );
+
+    reader.readAsDataURL(file);
   });
-
-  return readResponse(response);
 }
 
-$("chat-form").addEventListener("submit", async event => {
-  event.preventDefault();
+/* =========================================
+   MAIN CHAT + GEMINI IMAGE ANALYSIS
+========================================= */
 
-  if (busy) return;
+async function sendRequest(message, image = null) {
+  if (isBusy) return;
 
-  const input = $("chat-input");
-  const message = input.value.trim();
+  const cleanMessage = String(message || "").trim();
 
-  if (!message && !selectedImage) return;
+  if (!cleanMessage && !image) {
+    addMessage("Please enter a question or select an image.", "bot");
+    return;
+  }
 
-  busy = true;
-  $("send-button").disabled = true;
+  if (image && image.size > 7 * 1024 * 1024) {
+    addMessage("Please select an image smaller than 7 MB.", "bot");
+    return;
+  }
 
-  if (message) addMessage(message, "user");
-  else if (selectedImage) addMessage("Please analyze my crop image.", "user");
-
-  const imageToSend = selectedImage;
-  const typing = addMessage(
-    imageToSend ? "Analyzing image..." : "Bhoomitra is preparing your answer...",
-    "assistant"
-  );
-
-  input.value = "";
+  isBusy = true;
+  showTyping();
 
   try {
-    const answer = await sendRequest(message, imageToSend);
-    typing.textContent = answer;
+    let endpoint = API.chat;
+
+    const payload = {
+      message: cleanMessage,
+      language: getLanguage()
+    };
+
+    if (image) {
+      endpoint = API.image;
+      payload.image = await imageToBase64(image);
+    }
+
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    });
+
+    const answer = await readResponse(response);
+
+    hideTyping();
+    addMessage(answer, "bot");
+
   } catch (error) {
-    typing.textContent =
-      "Unable to get an answer right now. Please try again. (" +
-      error.message + ")";
+    hideTyping();
+
+    addMessage(
+      `Sorry, something went wrong: ${error.message}. Please try again.`,
+      "bot"
+    );
+
+    console.error("Bhoomitra API error:", error);
+
   } finally {
-    selectedImage = null;
-    $("image-input").value = "";
-    $("image-preview").hidden = true;
-    $("preview-image").removeAttribute("src");
-
-    busy = false;
-    $("send-button").disabled = false;
-    input.focus();
+    isBusy = false;
   }
-});
+}
 
-// Image failure fallback for the main Whitefly card.
-document.querySelectorAll(".insect-visual img").forEach(img => {
-  img.addEventListener("error", () => {
-    img.style.display = "none";
+/* =========================================
+   SEND CHAT MESSAGE
+========================================= */
+
+function handleSendMessage() {
+  const input = $("chatInput");
+  if (!input) return;
+
+  const message = input.value.trim();
+  if (!message) return;
+
+  addMessage(message, "user");
+  input.value = "";
+
+  const image = selectedImage;
+  selectedImage = null;
+
+  if ($("imagePreview")) {
+    $("imagePreview").innerHTML = "";
+  }
+
+  sendRequest(message, image);
+}
+
+/* =========================================
+   IMAGE SELECTION + PREVIEW
+========================================= */
+
+function handleImageSelection(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    addMessage("Please select a valid image file.", "bot");
+    event.target.value = "";
+    return;
+  }
+
+  if (file.size > 7 * 1024 * 1024) {
+    addMessage("Image size must be below 7 MB.", "bot");
+    event.target.value = "";
+    return;
+  }
+
+  selectedImage = file;
+
+  const preview = $("imagePreview");
+  if (!preview) return;
+
+  preview.innerHTML = "";
+
+  const img = document.createElement("img");
+  img.src = URL.createObjectURL(file);
+  img.alt = "Selected crop image";
+  img.style.maxWidth = "150px";
+  img.style.borderRadius = "12px";
+
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.textContent = "Remove image";
+
+  remove.addEventListener("click", () => {
+    URL.revokeObjectURL(img.src);
+    selectedImage = null;
+    preview.innerHTML = "";
+
+    const input = $("imageInput") || $("cameraInput");
+    if (input) input.value = "";
   });
+
+  preview.append(img, remove);
+}
+
+/* =========================================
+   IMAGE ANALYSIS BUTTON
+========================================= */
+
+function analyzeSelectedImage() {
+  if (!selectedImage) {
+    addMessage("Please select a crop image first.", "bot");
+    return;
+  }
+
+  const prompt =
+    `Analyze this crop image carefully. Identify visible symptoms, ` +
+    `possible pest or disease, confidence and alternative causes. ` +
+    `Give safe prevention and management suggestions in ${getLanguage()}. ` +
+    `Do not claim certainty from an unclear image.`;
+
+  addMessage("Please analyze my selected crop image.", "user");
+
+  const image = selectedImage;
+  selectedImage = null;
+
+  if ($("imagePreview")) $("imagePreview").innerHTML = "";
+
+  sendRequest(prompt, image);
+}
+
+/* =========================================
+   CLEAR CHAT
+========================================= */
+
+function clearChat() {
+  const chatBox = $("chatMessages") ||
+                  $("chatBox") ||
+                  $("messages");
+
+  if (chatBox) chatBox.innerHTML = "";
+
+  addMessage(
+    "Welcome to Bhoomitra! Ask me about crops, insects, diseases and crop care.",
+    "bot"
+  );
+}
+
+/* =========================================
+   BUTTON CONNECTIONS
+========================================= */
+
+function connectButton(ids, callback) {
+  ids.forEach((id) => {
+    const element = $(id);
+    if (!element) return;
+
+    element.addEventListener("click", callback);
+  });
+}
+
+/* =========================================
+   INITIALIZATION
+========================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+  renderGallery("insectGallery", insects, "insect");
+  renderGallery("diseaseGallery", diseases, "disease");
+  renderGallery("cropCareGallery", cropCare, "care");
+
+  connectButton(
+    ["sendBtn", "sendButton", "chatSend"],
+    handleSendMessage
+  );
+
+  connectButton(
+    ["clearBtn", "clearChatBtn"],
+    clearChat
+  );
+
+  connectButton(
+    ["analyzeBtn", "analyzeImageBtn"],
+    analyzeSelectedImage
+  );
+
+  connectButton(
+    ["cameraBtn", "galleryBtn"],
+    () => {
+      ($("imageInput") || $("cameraInput"))?.click();
+    }
+  );
+
+  const imageInput = $("imageInput") || $("cameraInput");
+
+  imageInput?.addEventListener(
+    "change",
+    handleImageSelection
+  );
+
+  $("chatInput")?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      handleSendMessage();
+    }
+  });
+
+  clearChat();
+
+  console.log("Bhoomitra initialized successfully.");
 });
