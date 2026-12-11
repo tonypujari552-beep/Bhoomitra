@@ -17,112 +17,83 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PUBLIC_DIR = path.join(__dirname, "public");
 
-// =====================================
-// GEMINI CONFIGURATION
-// =====================================
+app.disable("x-powered-by");
+app.set("trust proxy", 1);
+
+app.use(helmet({
+  contentSecurityPolicy: false
+}));
+
+// Base64 image data needs additional JSON space.
+app.use(express.json({ limit: "12mb" }));
+app.use(express.urlencoded({ extended: true, limit: "12mb" }));
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-4-hydrogen";
+const GEMINI_MODEL =
+  process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
 const GEMINI_URL =
   `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`;
 
-// =====================================
-// SERVER CONFIGURATION
-// =====================================
-
-app.disable("x-powered-by");
-app.set("trust proxy", 1);
-
-app.use(
-  helmet({
-    contentSecurityPolicy: false
-  })
-);
-
-app.use(express.json({ limit: "12mb" }));
-app.use(express.urlencoded({ extended: true, limit: "12mb" }));
-
-// =====================================
-// RATE LIMIT
-// =====================================
-
-const apiLimiter = rateLimit({
+const limiter = rateLimit({
   windowMs: 60 * 1000,
   limit: 30,
   standardHeaders: "draft-8",
   legacyHeaders: false,
   message: {
     success: false,
-    error: "Too many requests. Please wait and try again."
+    error: "Too many requests. Please try again shortly."
   }
 });
 
-app.use("/api", apiLimiter);
+app.use("/api", limiter);
 
 // =====================================
-// BHOOMITRA AI INSTRUCTIONS
+// SHORT, OPTIMIZED FARMING INSTRUCTIONS
 // =====================================
 
 const SYSTEM_INSTRUCTION = `
-You are Bhoomitra, an intelligent Indian agriculture assistant.
+You are Bhoomitra, an accurate Indian agriculture AI assistant.
 
-YOUR PURPOSE:
-Help farmers understand crops, vegetables, fruits, insects,
-plant diseases, soil, irrigation, nutrients, weather risks
-and responsible farming practices.
+Help with Indian crops, fruits, vegetables, insects, diseases,
+soil, irrigation, nutrients, weather risks and farm management.
 
 LANGUAGE:
-- Follow the language selected by the user.
-- Support English, Hindi, Kannada, Telugu, Tamil, Marathi,
-  Bengali, Gujarati, Punjabi, Malayalam, Odia and Urdu.
-- Understand Hinglish and Roman Hindi.
-- If language is Auto Detect, identify the user's language.
-- Use simple, natural, farmer-friendly language.
-- Do not unnecessarily mix languages.
+Follow the selected language exactly.
+Support English, Hindi, Hinglish, Kannada, Telugu, Tamil,
+Marathi, Bengali, Gujarati, Punjabi, Malayalam, Odia and Urdu.
+Auto Detect means identify the user's language.
+Use simple natural farmer-friendly language.
 
 ACCURACY:
-- Give factual, practical and clear answers.
-- Never invent scientific facts, product names or prices.
-- Never claim a diagnosis is certain when evidence is insufficient.
-- For crop images, describe only visible details.
-- Distinguish possible symptoms from confirmed diseases.
-- Ask for crop name, location or more details when necessary.
-- Mention uncertainty honestly.
+Give direct, practical and factual answers.
+Never invent facts, pesticide prices or product availability.
+Do not claim uncertain disease identification is confirmed.
+For images, describe only visible symptoms.
+Ask for crop name or location if necessary.
 
-INSECT AND DISEASE GUIDANCE:
-- Explain identification and visible symptoms.
-- Explain possible crop damage.
-- Include prevention and integrated management.
-- Explain cultural, mechanical and biological options where relevant.
-- Recommend local expert confirmation when appropriate.
+PEST AND DISEASE:
+Explain identification, symptoms, prevention and integrated
+pest management. Include cultural, mechanical and biological
+methods where appropriate.
 
 CHEMICAL SAFETY:
-- Never invent pesticide or fungicide dosage.
-- Never recommend unverified chemical mixtures.
-- Mention only products registered for the specific crop and pest.
-- Follow the product label and local agriculture department guidance.
-- Explain appropriate protective precautions.
-- Never invent product prices or claim to have checked live prices.
+Never invent pesticide dosage or chemical mixtures.
+Only discuss products registered for the particular crop and pest.
+Follow product labels and local agriculture department guidance.
+Never invent product prices.
 
 CROP CARE:
-- Explain soil preparation, sowing, irrigation,
-  nutrients, weed management and harvesting.
-- Fertilizer recommendations must consider soil testing
-  and local agricultural conditions.
+Explain irrigation, soil health, crop nutrition, harvesting
+and post-harvest management.
+Base fertilizer guidance on soil testing and local conditions.
 
-ANSWER STYLE:
-- Start with the direct answer.
-- Use useful headings and numbered steps.
-- Keep explanations understandable.
-- Be helpful without pretending to be a human expert.
-
-You are an agricultural information assistant.
+RESPONSE:
+Start with the direct answer.
+Use short headings and numbered steps when useful.
+Avoid unnecessary introductions and repetition.
+Be accurate rather than overly confident.
 `;
-
-// =====================================
-// INPUT HELPERS
-// =====================================
 
 function getUserText(body = {}) {
   return String(
@@ -139,33 +110,20 @@ function getLanguage(body = {}) {
   return String(body.language || "Auto Detect").slice(0, 40);
 }
 
-// =====================================
-// GEMINI RESPONSE EXTRACTION
-// =====================================
-
 function extractGeminiText(data) {
-  const candidates = data?.candidates || [];
-
-  for (const candidate of candidates) {
-    const parts = candidate?.content?.parts || [];
-
-    const answer = parts
-      .filter(part => typeof part.text === "string")
-      .map(part => part.text)
-      .join("\n")
-      .trim();
-
-    if (answer) return answer;
-  }
-
-  return "";
+  return (data?.candidates || [])
+    .flatMap(candidate => candidate?.content?.parts || [])
+    .filter(part => typeof part.text === "string")
+    .map(part => part.text)
+    .join("\n")
+    .trim();
 }
 
 // =====================================
-// GEMINI API REQUEST
+// GEMINI REQUEST
 // =====================================
 
-async function callGemini(contents) {
+async function callGemini(parts, maxOutputTokens = 1200) {
   if (!GEMINI_API_KEY) {
     const error = new Error("Gemini API key is missing.");
     error.status = 503;
@@ -173,10 +131,11 @@ async function callGemini(contents) {
   }
 
   const controller = new AbortController();
+  const started = Date.now();
 
   const timeout = setTimeout(() => {
     controller.abort();
-  }, 60000);
+  }, 45000);
 
   try {
     const response = await fetch(GEMINI_URL, {
@@ -187,19 +146,14 @@ async function callGemini(contents) {
       },
       body: JSON.stringify({
         systemInstruction: {
-          parts: [
-            { text: SYSTEM_INSTRUCTION }
-          ]
+          parts: [{ text: SYSTEM_INSTRUCTION }]
         },
-        contents: [
-          {
-            role: "user",
-            parts: contents
-          }
-        ],
+        contents: [{
+          role: "user",
+          parts
+        }],
         generationConfig: {
-          temperature: 0.4,
-          maxOutputTokens: 4096
+          maxOutputTokens
         }
       }),
       signal: controller.signal
@@ -211,11 +165,11 @@ async function callGemini(contents) {
       console.error(
         "Gemini API error:",
         response.status,
-        data?.error?.message || "Unknown API error"
+        data?.error?.message || "Unknown error"
       );
 
       const error = new Error(
-        data?.error?.message || "Gemini API request failed."
+        data?.error?.message || "Gemini request failed."
       );
 
       error.status = response.status;
@@ -225,8 +179,12 @@ async function callGemini(contents) {
     const answer = extractGeminiText(data);
 
     if (!answer) {
-      throw new Error("Gemini returned an empty response.");
+      const error = new Error("Gemini returned an empty answer.");
+      error.status = 502;
+      throw error;
     }
+
+    console.log(`Gemini response completed in ${Date.now() - started}ms`);
 
     return answer;
 
@@ -245,7 +203,7 @@ async function callGemini(contents) {
 }
 
 // =====================================
-// API RESPONSE
+// RESPONSE HELPER
 // =====================================
 
 function sendAnswer(res, answer) {
@@ -263,7 +221,7 @@ function sendAnswer(res, answer) {
 // =====================================
 
 app.get("/api/health", (req, res) => {
-  res.status(200).json({
+  res.json({
     success: true,
     app: "Bhoomitra",
     status: "online",
@@ -274,7 +232,7 @@ app.get("/api/health", (req, res) => {
 });
 
 // =====================================
-// TEXT CHAT API
+// TEXT CHAT
 // =====================================
 
 app.post("/api/chat", async (req, res, next) => {
@@ -286,14 +244,14 @@ app.post("/api/chat", async (req, res, next) => {
     if (!message) {
       return res.status(400).json({
         success: false,
-        error: "Please enter your farming question."
+        error: "Please enter your question."
       });
     }
 
     if (message.length > 6000) {
       return res.status(400).json({
         success: false,
-        error: "Message is too long. Maximum 6000 characters."
+        error: "Question is too long."
       });
     }
 
@@ -303,11 +261,14 @@ ${crop ? `Crop: ${crop}` : ""}
 
 Farmer's question:
 ${message}
+
+Answer directly in the selected language.
 `;
 
-    const answer = await callGemini([
-      { text: prompt }
-    ]);
+    const answer = await callGemini(
+      [{ text: prompt }],
+      1200
+    );
 
     return sendAnswer(res, answer);
 
@@ -317,77 +278,74 @@ ${message}
 });
 
 // =====================================
-// IMAGE ANALYSIS API
+// IMAGE ANALYSIS
+// Accepts JSON base64 or data URL.
 // =====================================
 
 async function analyzeImage(req, res, next) {
   try {
     const body = req.body || {};
 
-    const imageValue =
+    let imageData = String(
       body.image ??
       body.imageBase64 ??
       body.imageData ??
       body.base64 ??
-      "";
+      ""
+    ).trim();
 
-    let imageBase64 = String(imageValue).trim();
+    let mimeType = String(
+      body.mimeType || body.mime_type || "image/jpeg"
+    ).toLowerCase();
 
-    let mimeType =
-      String(body.mimeType || body.mime_type || "image/jpeg")
-        .toLowerCase();
-
-    // Support base64 data URLs too
-    const dataURL = imageBase64.match(
+    const dataURL = imageData.match(
       /^data:(image\/(?:jpeg|jpg|png|webp));base64,(.+)$/is
     );
 
     if (dataURL) {
       mimeType = dataURL[1].toLowerCase();
-      imageBase64 = dataURL[2];
+      imageData = dataURL[2];
     }
 
     if (mimeType === "image/jpg") {
       mimeType = "image/jpeg";
     }
 
-    const allowedTypes = [
+    const allowed = [
       "image/jpeg",
       "image/png",
       "image/webp"
     ];
 
-    if (!allowedTypes.includes(mimeType)) {
+    if (!allowed.includes(mimeType)) {
       return res.status(400).json({
         success: false,
-        error: "Only JPG, PNG and WEBP images are supported."
+        error: "Only JPG, PNG and WEBP are supported."
       });
     }
 
-    if (!imageBase64) {
+    if (!imageData) {
       return res.status(400).json({
         success: false,
-        error: "Please select an image."
+        error: "Please select a crop image."
       });
     }
 
-    const base64Pattern =
+    const validBase64 =
       /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
 
-    if (!base64Pattern.test(imageBase64)) {
+    if (!validBase64.test(imageData)) {
       return res.status(400).json({
         success: false,
-        error: "Invalid image data. Please select the image again."
+        error: "Invalid image data."
       });
     }
 
-    const imageBuffer = Buffer.from(imageBase64, "base64");
-
-    const MAX_IMAGE_SIZE = 7 * 1024 * 1024;
+    const imageBuffer = Buffer.from(imageData, "base64");
 
     if (
       imageBuffer.length === 0 ||
-      imageBuffer.length > MAX_IMAGE_SIZE
+      imageBuffer.length > 7 * 1024 * 1024
     ) {
       return res.status(400).json({
         success: false,
@@ -400,33 +358,31 @@ async function analyzeImage(req, res, next) {
 
     const question =
       getUserText(body) ||
-      "Identify and analyze the visible crop condition.";
+      "Analyze the visible crop condition.";
 
     if (question.length > 3000) {
       return res.status(400).json({
         success: false,
-        error: "Image analysis question is too long."
+        error: "Question is too long."
       });
     }
 
     const prompt = `
 Selected language: ${language}
+${crop ? `Crop: ${crop}` : ""}
 
-${crop ? `Crop mentioned: ${crop}` : ""}
+Farmer's question: ${question}
 
-Farmer's question:
-${question}
-
-IMAGE ANALYSIS:
+Analyze this image:
 1. Identify the crop if possible.
 2. Describe visible symptoms.
 3. Explain possible causes.
-4. Explain possible insect or disease problems.
-5. Suggest practical prevention and management.
-6. Mention if the image is unclear.
-7. Do not claim certainty without sufficient evidence.
-8. Do not invent pesticide names, prices or dosage.
-9. Explain when local expert confirmation is needed.
+4. Suggest practical prevention and management.
+5. Mention uncertainty if the image is unclear.
+6. Never invent chemical dosage or prices.
+7. Recommend local expert confirmation when necessary.
+
+Keep the answer clear and practical.
 `;
 
     const answer = await callGemini([
@@ -434,10 +390,10 @@ IMAGE ANALYSIS:
       {
         inlineData: {
           mimeType,
-          data: imageBuffer.toString("base64")
+          data: imageData
         }
       }
-    ]);
+    ], 1600);
 
     return sendAnswer(res, answer);
 
@@ -446,17 +402,15 @@ IMAGE ANALYSIS:
   }
 }
 
-// Support both frontend endpoint names
 app.post("/api/analyze-image", analyzeImage);
 app.post("/api/analyze", analyzeImage);
 
 // =====================================
-// STATIC WEBSITE
+// STATIC FILES
 // =====================================
 
 app.use(express.static(PUBLIC_DIR));
 
-// Express 5 compatible fallback
 app.use((req, res, next) => {
   if (req.method !== "GET" || req.path.startsWith("/api/")) {
     return next();
@@ -471,48 +425,39 @@ app.use((req, res, next) => {
 });
 
 // =====================================
-// ERROR HANDLER
+// ERROR HANDLING
 // =====================================
 
 app.use((error, req, res, next) => {
-  if (res.headersSent) {
-    return next(error);
-  }
+  if (res.headersSent) return next(error);
 
   console.error("Application error:", error.message);
 
   if (error.status === 429) {
     return res.status(429).json({
       success: false,
-      error: "AI request limit reached. Please wait and try again."
-    });
-  }
-
-  if (error.status === 400) {
-    return res.status(502).json({
-      success: false,
-      error: "Gemini rejected the request. Check the model and API settings."
+      error: "AI request limit reached. Please try later."
     });
   }
 
   if (error.status === 401 || error.status === 403) {
     return res.status(502).json({
       success: false,
-      error: "Gemini API key was rejected. Check your Render environment variable."
+      error: "Gemini API authentication failed."
     });
   }
 
   if (error.status === 404) {
     return res.status(502).json({
       success: false,
-      error: "Gemini model not found. Check GEMINI_MODEL availability."
+      error: "Gemini model not found. Check GEMINI_MODEL."
     });
   }
 
   if (error.status === 503 || error.status === 504) {
     return res.status(error.status).json({
       success: false,
-      error: "AI service is temporarily unavailable. Please try again."
+      error: "AI service is temporarily unavailable."
     });
   }
 
@@ -523,14 +468,14 @@ app.use((error, req, res, next) => {
 });
 
 // =====================================
-// START SERVER
+// START
 // =====================================
 
 app.listen(PORT, () => {
-  console.log("=================================");
-  console.log("BHOOMITRA SERVER STARTED");
-  console.log(`Port: ${PORT}`);
-  console.log(`Gemini model: ${GEMINI_MODEL}`);
-  console.log(`API key configured: ${Boolean(GEMINI_API_KEY)}`);
-  console.log("=================================");
+  console.log("================================");
+  console.log("BHOOMITRA SERVER ONLINE");
+  console.log("Port:", PORT);
+  console.log("Model:", GEMINI_MODEL);
+  console.log("API configured:", Boolean(GEMINI_API_KEY));
+  console.log("================================");
 });
