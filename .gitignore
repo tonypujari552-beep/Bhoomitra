@@ -1,27 +1,22 @@
 
-# Dependencies
-node_modules/
-
-# Environment secrets
+# Environment files
 .env
 .env.*
 !.env.example
+
+# Dependencies
+node_modules/
 
 # Logs
 logs/
 *.log
 npm-debug.log*
 
-# Runtime files
-pids/
-*.pid
-*.seed
-
 # Operating system
 .DS_Store
 Thumbs.db
 
-# Editor files
+# Editor
 .vscode/
 .idea/
 
@@ -29,6 +24,9 @@ Thumbs.db
 tmp/
 temp/
 
-# Build output
+# Build files
 dist/
 build/
+
+# Coverage
+coverage/
