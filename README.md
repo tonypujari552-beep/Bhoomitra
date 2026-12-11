@@ -1,142 +1,100 @@
 
-# 🌱 Fasal Mitra Pro
+# 🌱 Bhoomitra – AI Smart Farming Assistant
 
-AI-powered multilingual smart farming assistant designed to help farmers with crop care, pest identification, plant diseases and agricultural guidance.
+Bhoomitra is an AI-powered agricultural assistant designed to help farmers understand crop diseases, insects, crop care and farming practices.
 
 ## Features
 
-- AI-powered farming assistance
-- Multilingual farming support
-- Crop-related question answering
-- Pest and insect information
-- Crop disease guidance
-- Crop care recommendations
-- Responsive mobile-friendly interface
-- Node.js and Express backend
-- Google Gemini AI integration
+- AI farming assistant
+- Crop insect information
+- Crop disease information
+- AI image analysis
+- Crop care guidance
+- Multilingual responses
+- Voice input
+- Text-to-speech
+- Mobile-friendly interface
+- Secure backend API
 
 ## Technology Stack
 
-- HTML
-- CSS
+- HTML5
+- CSS3
 - JavaScript
 - Node.js
 - Express.js
 - Google Gemini API
-- Render
 
 ## Project Structure
 
-```text
-Fasal-Mitra-Pro/
-├── package.json
-├── server.js
-├── render.yaml
-├── .env.example
-├── .gitignore
-├── .npmrc
-├── README.md
-├── .nvmrc
-└── public/
-    └── index.html
-```
+Bhoomitra/
+- package.json
+- server.js
+- render.yaml
+- .env.example
+- .gitignore
+- .npmrc
+- README.md
+- public/
+  - index.html
+  - style.css
+  - script.js
+  - manifest.json
+  - icons/
 
 ## Installation
 
-Install Node.js 20 or later.
+Install Node.js 20 or newer.
 
-Clone the repository:
+Run:
 
-```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-```
-
-Open the project directory:
-
-```bash
-cd Fasal-Mitra-Pro
-```
-
-Install dependencies:
-
-```bash
 npm install
-```
 
-Create a `.env` file and configure:
+Create a `.env` file using `.env.example`.
 
-```env
-PORT=3000
-GEMINI_API_KEY=YOUR_GEMINI_API_KEY
-GEMINI_MODEL=gemini-2.5-flash
-```
+Add your Gemini API key:
 
-Start the application:
+GEMINI_API_KEY=your_actual_api_key
 
-```bash
+Start the server:
+
 npm start
-```
 
 Open:
 
-```text
 http://localhost:3000
-```
-
-## API Endpoints
-
-### Health Check
-
-```text
-GET /api/health
-```
-
-### AI Farming Assistant
-
-```text
-POST /api/ask
-```
-
-Example request:
-
-```json
-{
-  "question": "How can I protect my tomato crop?",
-  "language": "English"
-}
-```
 
 ## Deployment
 
-This project supports deployment on Render.
-
 1. Upload the project to GitHub.
-2. Connect the repository to Render.
-3. Select the Web Service deployment option.
-4. Add `GEMINI_API_KEY` in Environment Variables.
-5. Deploy the application.
+2. Create a new Web Service on Render.
+3. Connect your GitHub repository.
+4. Build Command: npm install
+5. Start Command: npm start
+6. Add GEMINI_API_KEY in Environment Variables.
+7. Deploy the application.
 
-## Environment Variables
+## API Endpoints
 
-| Variable | Description |
-|---|---|
-| PORT | Server port |
-| GEMINI_API_KEY | Gemini API key |
-| GEMINI_MODEL | Gemini model name |
-| NODE_ENV | Application environment |
+GET /api/health
+
+POST /api/chat
+
+POST /api/analyze-image
 
 ## Security
 
-- Never upload your actual API key.
-- Keep `.env` private.
-- Use environment variables for secrets.
+- API keys remain on the server.
+- Request rate limiting enabled.
+- Input validation enabled.
+- Helmet security headers enabled.
 
-## Project
+## Disclaimer
 
-**Name:** Fasal Mitra Pro
+AI-generated agricultural information is educational guidance, not a substitute for laboratory diagnosis or local agricultural expert advice.
 
-**Purpose:** Smart agricultural assistance through AI.
+Always follow registered product labels and local agricultural regulations.
 
----
+## License
 
-Made for smarter farming. 🌾
+All rights reserved.
